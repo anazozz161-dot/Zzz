@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>M A K | App Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --bg-main: #000000; 
+            --card-bg: rgba(28, 28, 30, 0.65); 
+            --text-light: #ffffff; 
+            --text-gray: #8e8e93; 
+            --apple-blue: #0A84FF; 
+            --apple-blue-hover: #007aff; 
+            --btn-gray: rgba(255,255,255,0.12); 
+            --border-color: rgba(255,255,255,0.08); 
+            --safe-area-bottom: 85px;
+        }
+        
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Tajawal', sans-serif; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: var(--bg-main); color: var(--text-light); 
+            padding-top: 15px; padding-bottom: calc(var(--safe-area-bottom) + 20px); 
+            background-attachment: fixed; background-size: cover; background-position: center;
+            transition: background 0.3s ease;
+        }
+        
+        .bg-overlay { position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.6); backdrop-filter: blur(12px); z-index: -1; pointer-events: none; display: none; }
+
+        /* 📱 Header */
+        .page-header { padding: 15px 5% 20px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .page-title { font-size: 34px; font-weight: 900; letter-spacing: -1px; text-shadow: 0 4px 20px rgba(0,0,0,0.8); }
+        .header-actions { display: flex; gap: 15px; align-items: center; }
+        .menu-icon { width: 40px; height: 40px; background: rgba(10,132,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid var(--border-color); backdrop-filter: blur(10px); transition: 0.3s; }
+        .menu-icon:active { transform: scale(0.9); }
+        .menu-icon svg { width: 20px; height: 20px; fill: white; }
+
+        /* 🔍 Search */
+        .search-container { margin: 0 5% 25px; position: relative; }
+        .search-container input { width: 100%; background: rgba(118, 118, 128, 0.24); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.05); color: white; padding: 12px 45px 12px 15px; border-radius: 12px; font-size: 16px; font-weight: 500; outline: none; transition: 0.3s; box-shadow: inset 0 1px 3px rgba(0,0,0,0.3); }
+        .search-container input:focus { background: rgba(118, 118, 128, 0.35); border-color: rgba(255,255,255,0.15); }
+        .search-icon { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); pointer-events: none; opacity: 0.7; }
+        .search-icon svg { width: 18px; height: 18px; fill: var(--text-gray); }
+
+        .section { display: none; animation: fadeUp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); max-width: 800px; margin: 0 auto; padding: 0 5%; position: relative; z-index: 1; }
+        .section.active { display: block; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 🎆 Featured App */
+        .featured-card { background: var(--card-bg); border-radius: 24px; overflow: hidden; margin-bottom: 35px; position: relative; box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 40px rgba(255,255,255,0.05); cursor: pointer; border: 1px solid rgba(255,255,255,0.08); transition: 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .featured-card:active { transform: scale(0.96); box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+        .featured-img-container { width: 100%; height: 340px; background: #111; position: relative; }
+        .featured-img { width: 100%; height: 100%; object-fit: cover; opacity: 0.95; }
+        .featured-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 50px 20px 25px; background: linear-gradient(to top, rgba(0,0,0,0.95) 15%, rgba(0,0,0,0.5) 65%, transparent); }
+        .featured-tag { color: rgba(255,255,255,0.7); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+        .featured-title { font-size: 32px; font-weight: 900; margin-bottom: 6px; text-shadow: 0 2px 10px rgba(0,0,0,0.8); line-height: 1.1; }
+        .featured-desc { color: #d1d1d6; font-size: 15px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 500; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+
+        /* 📱 App List */
+        .section-subtitle { font-size: 22px; font-weight: 800; margin: 35px 0 20px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 12px; text-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+        
+        .ios-app-row { display: flex; align-items: center; padding: 12px 15px; margin-bottom: 12px; cursor: pointer; transition: 0.2s; background: rgba(28, 28, 30, 0.4); backdrop-filter: blur(15px); border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); }
+        .ios-app-row:active { transform: scale(0.98); background: rgba(255,255,255,0.05); }
+        .ios-app-icon { width: 70px; height: 70px; border-radius: 20%; object-fit: cover; background: #1c1c1e; border: 1px solid rgba(255,255,255,0.1); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1), 0 5px 12px rgba(0,0,0,0.3); }
+        .ios-app-info { flex: 1; margin-right: 15px; margin-left: 10px; }
+        .ios-app-info h3 { font-size: 17px; font-weight: 800; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+        .ios-app-info p { font-size: 13px; color: var(--text-gray); font-weight: 500; }
+        
+        .ios-get-btn { background: var(--btn-gray); color: var(--apple-blue); font-size: 15px; font-weight: 800; padding: 7px 22px; border-radius: 20px; border: none; cursor: pointer; transition: 0.2s; backdrop-filter: blur(10px); }
+        .ios-get-btn:active { background: rgba(255,255,255,0.2); }
+        .ios-get-btn.btn-red { background: rgba(255, 69, 58, 0.15); color: #ff453a; }
+        .ios-get-btn.btn-red:active { background: rgba(255, 69, 58, 0.25); }
+        
+        /* 🕹️ Tab Bar */
+        .tab-bar { position: fixed; bottom: 0; left: 0; right: 0; height: var(--safe-area-bottom); background: rgba(15, 15, 15, 0.85); backdrop-filter: saturate(200%) blur(30px); -webkit-backdrop-filter: saturate(200%) blur(30px); border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: center; align-items: flex-start; padding-top: 12px; z-index: 1000; }
+        .tab-item { display: flex; flex-direction: column; align-items: center; color: var(--text-gray); cursor: pointer; transition: 0.2s; }
+        .tab-item.active { color: var(--apple-blue); }
+        .tab-icon svg { width: 24px; height: 24px; fill: currentColor; margin-bottom: 4px; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .tab-item.active .tab-icon svg { transform: scale(1.15); }
+        .tab-text { font-size: 11px; font-weight: 700; letter-spacing: 0.3px; }
+
+        /* 🔲 Sidebar */
+        .sidebar-overlay { position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); z-index: 1500; display: none; opacity:0; transition: opacity 0.3s ease; }
+        .sidebar-overlay.active { display: block; opacity:1; }
+        .sidebar { position: fixed; top:0; right:-280px; width: 280px; height: 100%; background: rgba(20,20,25,0.95); backdrop-filter: blur(20px); border-left: 1px solid rgba(255,255,255,0.08); box-shadow: -5px 0 30px rgba(0,0,0,0.7); z-index: 1600; transition: right 0.3s cubic-bezier(0.2,0.8,0.2,1); padding: 30px 20px; display: flex; flex-direction: column; gap: 25px; }
+        .sidebar.active { right:0; }
+        .sidebar-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 20px; }
+        .sidebar-header h3 { font-size: 24px; font-weight: 900; color: var(--apple-blue); }
+        .close-sidebar { width: 36px; height: 36px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid var(--border-color); }
+        .close-sidebar svg { width: 18px; height: 18px; fill: white; }
+        .sidebar-item { display: flex; align-items: center; gap: 15px; padding: 15px 20px; background: rgba(255,255,255,0.05); border-radius: 16px; cursor: pointer; transition: 0.2s; border: 1px solid transparent; }
+        .sidebar-item:hover { background: rgba(255,255,255,0.1); border-color: var(--apple-blue); }
+        .sidebar-item svg { width: 26px; height: 26px; fill: var(--apple-blue); }
+        .sidebar-item span { font-size: 18px; font-weight: 700; }
+        .language-switcher { margin-top: auto; background: rgba(0,0,0,0.3); border: 1px solid var(--apple-blue); border-radius: 30px; padding: 8px; display: flex; justify-content: space-around; }
+        .lang-btn { background: transparent; border: none; color: var(--text-gray); font-weight: 700; padding: 8px 16px; border-radius: 30px; cursor: pointer; font-size: 14px; transition: 0.2s; flex:1; }
+        .lang-btn.active { background: var(--apple-blue); color: white; }
+
+        /* 🔒 Modal Details */
+        .modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(15px); z-index: 2000; display: none; align-items: flex-end; }
+        .modal-content { background: #151516; width: 100%; height: 92vh; border-radius: 32px 32px 0 0; padding: 35px 25px; position: relative; overflow-y: auto; animation: slideUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 -10px 50px rgba(0,0,0,0.8); border-top: 1px solid rgba(255,255,255,0.1); }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .modal-drag-handle { width: 40px; height: 5px; background: rgba(255,255,255,0.2); border-radius: 5px; margin: -20px auto 25px; }
+        .close-modal { position: absolute; top: 20px; left: 20px; background: rgba(255,255,255,0.1); border: none; color: var(--text-light); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+        .close-modal svg { width: 14px; height: 14px; fill: white; }
+        
+        .modal-header { display: flex; gap: 20px; align-items: center; margin-bottom: 30px; }
+        .modal-icon { width: 110px; height: 110px; border-radius: 22%; object-fit: cover; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .modal-title { font-size: 24px; font-weight: 900; margin-bottom: 4px; letter-spacing: -0.5px; }
+        .modal-meta { color: var(--text-gray); font-size: 14px; font-weight: 600; }
+        .modal-get-btn { background: var(--apple-blue); color: white; width: 100%; padding: 16px; border-radius: 18px; font-size: 17px; font-weight: 800; border: none; cursor: pointer; margin-bottom: 30px; transition: 0.2s; box-shadow: 0 8px 20px rgba(10, 132, 255, 0.3); }
+        .modal-get-btn:active { transform: scale(0.96); box-shadow: 0 4px 10px rgba(10, 132, 255, 0.2); }
+        
+        /* 🖼️ كاروسيل للسكريين شوت */
+        .screenshot-carousel { overflow-x: auto; display: flex; gap: 15px; margin-bottom: 30px; padding: 5px 0; scrollbar-width: thin; scrollbar-color: var(--apple-blue) rgba(255,255,255,0.1); direction: ltr; }
+        .screenshot-carousel::-webkit-scrollbar { height: 5px; }
+        .screenshot-carousel::-webkit-scrollbar-thumb { background: var(--apple-blue); border-radius: 10px; }
+        .screenshot-carousel img { height: 250px; width: auto; border-radius: 20px; object-fit: cover; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.4); transition: 0.2s; }
+        .screenshot-carousel img:active { transform: scale(1.02); }
+
+        .modal-desc-title { font-size: 20px; font-weight: 900; margin-bottom: 12px; }
+        .modal-desc { font-size: 15px; line-height: 1.7; color: #d1d1d6; white-space: pre-line; font-weight: 500; }
+
+        /* 👨‍💻 Developer Pro Console */
+        .dev-stats-container { display: flex; gap: 15px; margin-bottom: 25px; }
+        .dev-stat-card { flex: 1; background: rgba(28, 28, 30, 0.5); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.05); padding: 20px; border-radius: 22px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .dev-stat-num { font-size: 30px; font-weight: 900; color: var(--text-light); margin-bottom: 5px; }
+        .dev-stat-label { font-size: 12px; color: var(--apple-blue); font-weight: 800; text-transform: uppercase; }
+
+        .ios-form-group { background: rgba(28, 28, 30, 0.7); backdrop-filter: blur(20px); border-radius: 22px; padding: 0 20px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05); }
+        .ios-input-row { display: flex; align-items: center; padding: 18px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .ios-input-row:last-child { border-bottom: none; }
+        .ios-input-row label { width: 95px; font-size: 15px; font-weight: 700; color: #fff;}
+        .ios-input-row input, .ios-input-row select, .ios-input-row textarea { flex: 1; background: none; border: none; color: white; outline: none; font-size: 15px; font-weight: 500; }
+        
+        .custom-file-upload { flex: 1; display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.05); padding: 12px 15px; border-radius: 14px; cursor: pointer; color: var(--apple-blue); font-size: 14px; font-weight: 700; transition: 0.2s; border: 1px solid rgba(255,255,255,0.05); }
+        .custom-file-upload:active { background: rgba(255,255,255,0.1); }
+        .custom-file-upload input[type="file"] { display: none; }
+        .custom-file-upload svg { width: 18px; height: 18px; fill: currentColor; }
+        .file-name-display { font-size: 12px; color: var(--text-gray); margin-top: 6px; text-align: left; direction: ltr; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; display: block;}
+
+        .btn-large { background: var(--apple-blue); color: white; width: 100%; padding: 16px; border-radius: 18px; font-size: 16px; font-weight: 800; border: none; cursor: pointer; margin-bottom: 15px; transition: 0.2s; box-shadow: 0 8px 20px rgba(10, 132, 255, 0.3); }
+        .btn-large:active { transform: scale(0.97); box-shadow: 0 4px 10px rgba(10, 132, 255, 0.2); }
+        .btn-red { background: rgba(255, 69, 58, 0.15); color: #ff453a; border: none; box-shadow: none; }
+        .btn-red:active { background: rgba(255, 69, 58, 0.25); }
+
+        /* ⏳ Apple Style Loading Spinner */
+        .loader-container { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 0; gap: 15px; }
+        .spinner { width: 36px; height: 36px; border: 4px solid rgba(255,255,255,0.1); border-top-color: var(--apple-blue); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loader-text { color: var(--text-gray); font-size: 15px; font-weight: 600; }
+
+        /* 👑 اللوحة السرية */
+        .super-admin-panel { background: rgba(15, 15, 15, 0.95); backdrop-filter: blur(30px); border: 1px solid var(--apple-blue); border-radius: 28px; padding: 35px 25px; box-shadow: 0 20px 60px rgba(10, 132, 255, 0.25); }
+        .color-picker-wrap { display: flex; align-items: center; gap: 15px; width: 100%; }
+        .color-picker-wrap input[type="color"] { -webkit-appearance: none; border: none; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; padding: 0; background: none; box-shadow: 0 0 0 2px rgba(255,255,255,0.2); }
+        .color-picker-wrap input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        .color-picker-wrap input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; }
+
+        /* 🚨 Custom iOS Alert */
+        .custom-alert-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); z-index: 9999; display: none; align-items: center; justify-content: center; }
+        .custom-alert-box { background: rgba(30, 30, 30, 0.85); backdrop-filter: blur(25px); width: 280px; border-radius: 18px; text-align: center; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 40px rgba(0,0,0,0.6); animation: scalePop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        @keyframes scalePop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .custom-alert-title { padding: 22px 20px; font-size: 16px; font-weight: 700; color: white; line-height: 1.5; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .custom-alert-buttons { display: flex; }
+        .custom-alert-btn { flex: 1; padding: 15px; border: none; background: transparent; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .custom-alert-cancel { color: var(--apple-blue); border-left: 1px solid rgba(255,255,255,0.1); }
+        .custom-alert-confirm { color: #ff453a; }
+        .custom-alert-btn:active { background: rgba(255,255,255,0.1); }
+
+        /* تنسيقات للغة الإنجليزية (LTR) */
+        html[dir="ltr"] .sidebar { right: auto; left: -280px; border-left: none; border-right: 1px solid rgba(255,255,255,0.08); box-shadow: 5px 0 30px rgba(0,0,0,0.7); }
+        html[dir="ltr"] .sidebar.active { left: 0; right: auto; }
+        html[dir="ltr"] .search-icon { right: auto; left: 15px; }
+        html[dir="ltr"] .ios-app-info { margin-right: 10px; margin-left: 15px; }
+        html[dir="ltr"] .modal-header { flex-direction: row-reverse; }
+        html[dir="ltr"] .close-modal { left: auto; right: 20px; }
+        html[dir="ltr"] .page-header { flex-direction: row; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-overlay" id="bgOverlay"></div>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar(event)"></div>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3 id="sidebarTitle">القائمة</h3>
+            <div class="close-sidebar" onclick="closeSidebar()">
+                <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+            </div>
+        </div>
+        <div class="sidebar-item" onclick="sidebarAction('developer')">
+            <svg viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.1L9.6 6.8 7.3 9 2.4 4.1C1.1 6.5 1.5 9.4 3.5 11.3c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l1.8-1.8c.4-.4.4-1 0-1.4z"/></svg>
+            <span id="sidebarDev">المطور</span>
+        </div>
+        <div class="sidebar-item" onclick="sidebarAction('auth')">
+            <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            <span id="sidebarAccount">الحساب</span>
+        </div>
+        <div class="language-switcher">
+            <button class="lang-btn active" id="langAr" onclick="setLanguage('ar')">العربية</button>
+            <button class="lang-btn" id="langEn" onclick="setLanguage('en')">English</button>
+        </div>
+    </div>
+
+    <main id="home" class="section active">
+        <div class="page-header">
+            <h1 class="page-title" id="homeTitle">التطبيقات</h1>
+            <div class="header-actions">
+                <div class="menu-icon" onclick="toggleSidebar()">
+                    <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+                </div>
+            </div>
+        </div>
+        <div class="search-container">
+            <span class="search-icon"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></span>
+            <input type="text" id="searchInput" placeholder="بحث في المتجر..." onkeyup="if(event.key === 'Enter') searchApps()">
+        </div>
+        
+        <div id="loading-store" class="loader-container">
+            <div class="spinner"></div>
+            <div class="loader-text" id="loading-text">جاري التحميل...</div>
+        </div>
+        
+        <div id="featured-container"></div>
+        <h3 class="section-title" id="store-title" style="display:none; font-size:22px; font-weight:900; margin-bottom:15px; padding:0 5%;">نتائج البحث</h3>
+        <div id="apps-container"></div>
+    </main>
+
+    <main id="auth" class="section">
+        <div class="page-header"><h1 class="page-title" id="authTitle">الحساب</h1></div>
+        
+        <div id="loginBox">
+            <div class="ios-form-group">
+                <div class="ios-input-row"><label id="userLabel">المستخدم</label><input type="text" id="logUser" placeholder="اسم المطور"></div>
+                <div class="ios-input-row"><label id="passLabel">الرمز</label><input type="password" id="logPass" placeholder="كلمة المرور"></div>
+            </div>
+            <button class="btn-large" id="loginBtn" onclick="auth('login')">تسجيل الدخول</button>
+            <button class="btn-large" style="background:var(--btn-gray);" id="registerBtn" onclick="toggleAuth()">إنشاء حساب جديد</button>
+            <div id="auth-status" style="text-align:center; margin-top:10px; color:#ff453a; font-weight:700;"></div>
+        </div>
+
+        <div id="regBox" style="display:none;">
+            <div class="ios-form-group">
+                <div class="ios-input-row"><label id="newUserLabel">مستخدم جديد</label><input type="text" id="regUser" placeholder="اسمك"></div>
+                <div class="ios-input-row"><label id="newPassLabel">الرمز</label><input type="password" id="regPass" placeholder="كلمة المرور"></div>
+            </div>
+            <button class="btn-large" id="regBtn" onclick="auth('register')">إنشاء الحساب</button>
+            <button class="btn-large" style="background:var(--btn-gray);" id="backBtn" onclick="toggleAuth()">رجوع</button>
+            <div id="reg-status" style="text-align:center; margin-top:10px; color:#ff453a; font-weight:700;"></div>
+        </div>
+
+        <div id="superAdminBox" class="super-admin-panel" style="display:none;">
+            <h2 style="color:var(--apple-blue); margin-bottom:10px; text-align:center; font-weight:900;">إدارة مظهر المتجر 👑</h2>
+            <p style="font-size:14px; color:var(--text-gray); margin-bottom:30px; text-align:center;">اختر لوناً موحداً أو ارفع صورة للخلفية</p>
+            
+            <div class="ios-form-group" style="background:rgba(0,0,0,0.8); border-color:rgba(10, 132, 255, 0.5);">
+                <div class="ios-input-row" style="flex-direction:column; align-items:flex-start; gap:15px; padding:20px 0;">
+                    <label style="width:100%; color:var(--apple-blue);">1️⃣ اختيار لون:</label>
+                    <div class="color-picker-wrap">
+                        <input type="color" id="bgColorPicker" value="#000000">
+                        <button class="btn-large" style="margin:0; padding:12px;" id="saveColorBtn" onclick="saveBgColor()">تطبيق اللون</button>
+                    </div>
+                </div>
+                <div class="ios-input-row" style="flex-direction:column; align-items:flex-start; gap:15px; padding:20px 0;">
+                    <label style="width:100%; color:var(--apple-blue);">2️⃣ أو رفع صورة:</label>
+                    <label class="custom-file-upload" style="width:100%; justify-content:center; padding:15px;">
+                        <input type="file" id="bgFileInput" accept="image/*" onchange="updateFileName(this, 'bgFileName')">
+                        <svg viewBox="0 0 24 24"><path d="M19 13v5c0 1.1-.9 2-2 2H7c-1.1 0-2-.9-2-2v-5H3l8.5-9L20 13h-1zm-4-.5l-3-3.2-3 3.2V16h6v-2.5z"/></svg> اختر صورة
+                    </label>
+                    <span id="bgFileName" class="file-name-display"></span>
+                    <button class="btn-large" style="margin:0; padding:12px; background:#34c759;" id="saveImgBtn" onclick="uploadBgImage()">رفع وتطبيق</button>
+                </div>
+            </div>
+            <button class="btn-large btn-red" onclick="closeSuperAdmin()">إغلاق اللوحة</button>
+            <div id="admin-status" style="text-align:center; margin-top:10px; font-weight:800;"></div>
+        </div>
+    </main>
+
+    <main id="developer" class="section">
+        <div class="page-header">
+            <h1 class="page-title" id="devTitle">لوحة التحكم</h1>
+            <button class="ios-get-btn btn-red" style="padding:8px 20px;" id="logoutBtn" onclick="logout()">خروج</button>
+        </div>
+
+        <div class="dev-stats-container">
+            <div class="dev-stat-card">
+                <div class="dev-stat-num" id="devTotalApps">0</div>
+                <div class="dev-stat-label" id="devAppsLabel">تطبيقاتي</div>
+            </div>
+            <div class="dev-stat-card">
+                <div class="dev-stat-num" id="devTotalDowns" style="color:#34c759;">0</div>
+                <div class="dev-stat-label" id="devDownloadsLabel">التحميلات</div>
+            </div>
+        </div>
+
+        <button class="btn-large" id="uploadNewBtn" onclick="toggleForm('upload-form')" style="margin-bottom: 25px;">+ رفع تطبيق جديد</button>
+
+        <div id="upload-form" style="display:none; margin-bottom: 30px;">
+            <div class="ios-form-group">
+                <div class="ios-input-row"><label id="appNameLabel">الاسم</label><input type="text" id="appName" placeholder="اسم التطبيق"></div>
+                <div class="ios-input-row" style="align-items:flex-start;"><label style="margin-top:15px;" id="appDescLabel">الوصف</label><textarea id="appDesc" rows="3" placeholder="اكتب وصفاً جذاباً..."></textarea></div>
+                <div class="ios-input-row"><label id="appCatLabel">القسم</label><select id="appCat"><option>أدوات وبرامج</option><option>تطبيقات TV</option><option>ألعاب</option><option>تطبيقات إسلامية</option></select></div>
+                <div class="ios-input-row"><label id="appVerLabel">الإصدار</label><input type="text" id="appVer" placeholder="1.0"></div>
+                
+                <div class="ios-input-row">
+                    <label id="appIconLabel">أيقونة</label>
+                    <div style="flex:1;">
+                        <label class="custom-file-upload"><input type="file" id="appImg" accept="image/*" onchange="updateFileName(this, 'upImgName')"><svg viewBox="0 0 24 24"><path d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg> اختر صورة</label>
+                        <span id="upImgName" class="file-name-display"></span>
+                    </div>
+                </div>
+                <div class="ios-input-row">
+                    <label id="appScreensLabel">لقطات شاشة</label>
+                    <div style="flex:1;">
+                        <label class="custom-file-upload"><input type="file" id="appScreen" accept="image/*" multiple onchange="updateFileNames(this, 'upScreenNames')"><svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg> اختر عدة صور</label>
+                        <span id="upScreenNames" class="file-name-display"></span>
+                    </div>
+                </div>
+                <div class="ios-input-row">
+                    <label id="appFileLabel">ملف APK</label>
+                    <div style="flex:1;">
+                        <label class="custom-file-upload"><input type="file" id="appFile" accept=".apk" onchange="updateFileName(this, 'upFileName')"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg> اختر الملف</label>
+                        <span id="upFileName" class="file-name-display"></span>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-large" id="uploadBtn" onclick="uploadApp()">إرسال للسيرفر</button>
+            <div id="up-status" style="text-align:center; color:var(--apple-blue); font-weight:700; margin-top:10px;"></div>
+        </div>
+
+        <div id="edit-form" style="display:none; margin-bottom: 30px;">
+            <h3 style="margin:10px 0 20px; font-size:18px;" id="editTitle">تحديث التطبيق</h3>
+            <input type="hidden" id="editId">
+            <div class="ios-form-group">
+                <div class="ios-input-row"><label id="editNameLabel">الاسم</label><input type="text" id="editName"></div>
+                <div class="ios-input-row" style="align-items:flex-start;"><label style="margin-top:15px;" id="editDescLabel">الوصف</label><textarea id="editDesc" rows="3"></textarea></div>
+                <div class="ios-input-row"><label id="editVerLabel">الإصدار</label><input type="text" id="editVer"></div>
+                <div class="ios-input-row"><label id="editIconLabel">أيقونة</label><div style="flex:1;"><label class="custom-file-upload"><input type="file" id="editImg" accept="image/*" onchange="updateFileName(this, 'edImgName')"><svg viewBox="0 0 24 24"><path d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg> تحديث (اختياري)</label><span id="edImgName" class="file-name-display"></span></div></div>
+                <div class="ios-input-row"><label id="editScreensLabel">لقطات شاشة</label><div style="flex:1;"><label class="custom-file-upload"><input type="file" id="editScreen" accept="image/*" multiple onchange="updateFileNames(this, 'edScreenNames')"><svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg> تحديث (اختياري)</label><span id="edScreenNames" class="file-name-display"></span></div></div>
+                <div class="ios-input-row"><label id="editFileLabel">ملف APK</label><div style="flex:1;"><label class="custom-file-upload"><input type="file" id="editFile" accept=".apk" onchange="updateFileName(this, 'edFileName')"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg> تحديث (اختياري)</label><span id="edFileName" class="file-name-display"></span></div></div>
+            </div>
+            <button class="btn-large" id="editBtn" onclick="submitEdit()">حفظ ونشر التحديث</button>
+            <button class="btn-large" style="background:var(--btn-gray);" id="cancelEditBtn" onclick="toggleForm('edit-form')">إلغاء</button>
+            <div id="edit-status" style="text-align:center; color:var(--apple-blue); font-weight:700; margin-top:10px;"></div>
+        </div>
+        
+        <h3 class="section-subtitle" id="manageAppsTitle">إدارة تطبيقاتي</h3>
+        <div id="loading-dev" class="loader-container">
+            <div class="spinner"></div><div class="loader-text" id="loadingDevText">جاري التحميل...</div>
+        </div>
+        <div id="dev-apps-container"></div>
+    </main>
+
+    <div class="tab-bar">
+        <div class="tab-item active" onclick="switchTab('home', this)">
+            <div class="tab-icon"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z"/></svg></div>
+            <div class="tab-text" id="tabApps">التطبيقات</div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="appModal" onclick="closeModal(event)">
+        <div class="modal-content">
+            <div class="modal-drag-handle"></div>
+            <button class="close-modal" onclick="document.getElementById('appModal').style.display='none'">
+                <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+            </button>
+            <div class="modal-header">
+                <img id="modalIcon" src="" class="modal-icon">
+                <div><h2 class="modal-title" id="modalName">التطبيق</h2><div class="modal-meta" id="modalMeta">القسم</div></div>
+            </div>
+            <button class="modal-get-btn" id="modalDownload" onclick="">تنزيل التطبيق</button>
+            <div id="modalScreenshots" class="screenshot-carousel" style="display:none;"></div>
+            <div class="modal-desc-title" id="modalDescTitle">الوصف</div>
+            <div class="modal-desc" id="modalDesc">الوصف...</div>
+        </div>
+    </div>
+
+    <div class="custom-alert-overlay" id="customAlertOverlay">
+        <div class="custom-alert-box">
+            <div class="custom-alert-title" id="customAlertTitle">هل أنت متأكد؟</div>
+            <div class="custom-alert-buttons">
+                <button class="custom-alert-btn custom-alert-cancel" id="alertCancel" onclick="closeCustomConfirm()">إلغاء</button>
+                <button class="custom-alert-btn custom-alert-confirm" id="alertConfirm" onclick="executeConfirm()">حذف نهائياً</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 🚀 الرابط الخاص بـ الباك إند
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzKMbu_C5VaF8PFguyOa1lKCDg6FeOeyxebMUr7oi9xD9Dtp9ANYwK0rO0ZxN4AMNrm9Q/exec";
+        
+        let currentUser = localStorage.getItem("mak_user") || null;
+        let allAppsData = [];
+        let pendingConfirmAction = null;
+        let currentLanguage = localStorage.getItem('mak_lang') || 'ar'; 
+
+        const translations = {
+            ar: { sidebarTitle: 'القائمة', sidebarDev: 'المطور', sidebarAccount: 'الحساب', homeTitle: 'التطبيقات', searchPlaceholder: 'بحث في المتجر...', loading: 'جاري التحميل...', searchResults: 'نتائج البحث', authTitle: 'الحساب', userLabel: 'المستخدم', passLabel: 'الرمز', loginBtn: 'تسجيل الدخول', registerBtn: 'إنشاء حساب جديد', newUserLabel: 'مستخدم جديد', newPassLabel: 'الرمز', createAccountBtn: 'إنشاء الحساب', backBtn: 'رجوع', devTitle: 'لوحة التحكم', logoutBtn: 'خروج', devAppsLabel: 'تطبيقاتي', devDownloadsLabel: 'التحميلات', uploadNewBtn: '+ رفع تطبيق جديد', appNameLabel: 'الاسم', appDescLabel: 'الوصف', appCatLabel: 'القسم', appVerLabel: 'الإصدار', appIconLabel: 'أيقونة', appScreensLabel: 'لقطات شاشة', appFileLabel: 'ملف APK', uploadBtn: 'إرسال للسيرفر', editTitle: 'تحديث التطبيق', editNameLabel: 'الاسم', editDescLabel: 'الوصف', editVerLabel: 'الإصدار', editIconLabel: 'أيقونة', editScreensLabel: 'لقطات شاشة', editFileLabel: 'ملف APK', saveEditBtn: 'حفظ ونشر التحديث', cancelEditBtn: 'إلغاء', manageAppsTitle: 'إدارة تطبيقاتي', loadingDevText: 'جاري التحميل...', tabApps: 'التطبيقات', modalDescTitle: 'الوصف', alertCancel: 'إلغاء', alertConfirm: 'حذف نهائياً', featuredTag: 'تطبيق الأسبوع', noApps: 'لا توجد تطبيقات متوفرة حالياً.', initMsg: '1/3 جاري تهيئة الاتصال...', uploadMsg: '2/3 جاري رفع الملف (يرجى الانتظار)...', saveMsg: '3/3 جاري حفظ البيانات...' },
+            en: { sidebarTitle: 'Menu', sidebarDev: 'Developer', sidebarAccount: 'Account', homeTitle: 'Apps', searchPlaceholder: 'Search in store...', loading: 'Loading...', searchResults: 'Search Results', authTitle: 'Account', userLabel: 'Username', passLabel: 'Password', loginBtn: 'Login', registerBtn: 'Create New Account', newUserLabel: 'New Username', newPassLabel: 'Password', createAccountBtn: 'Create Account', backBtn: 'Back', devTitle: 'Console', logoutBtn: 'Logout', devAppsLabel: 'My Apps', devDownloadsLabel: 'Downloads', uploadNewBtn: '+ Upload New App', appNameLabel: 'Name', appDescLabel: 'Description', appCatLabel: 'Category', appVerLabel: 'Version', appIconLabel: 'Icon', appScreensLabel: 'Screenshots', appFileLabel: 'APK File', uploadBtn: 'Submit', editTitle: 'Update App', editNameLabel: 'Name', editDescLabel: 'Description', editVerLabel: 'Version', editIconLabel: 'Icon', editScreensLabel: 'Screenshots', editFileLabel: 'APK File', saveEditBtn: 'Save & Publish', cancelEditBtn: 'Cancel', manageAppsTitle: 'Manage My Apps', loadingDevText: 'Loading...', tabApps: 'Apps', modalDescTitle: 'Description', alertCancel: 'Cancel', alertConfirm: 'Delete Permanently', featuredTag: 'App of the Week', noApps: 'No apps available at the moment.', initMsg: '1/3 Initializing...', uploadMsg: '2/3 Uploading APK (Please Wait)...', saveMsg: '3/3 Saving Data...' }
+        };
+
+        function applyLanguage(lang) {
+            currentLanguage = lang;
+            localStorage.setItem('mak_lang', lang);
+            const t = translations[lang];
+            document.getElementById('sidebarTitle').innerText = t.sidebarTitle;
+            document.getElementById('sidebarDev').innerText = t.sidebarDev;
+            document.getElementById('sidebarAccount').innerText = t.sidebarAccount;
+            document.getElementById('homeTitle').innerText = t.homeTitle;
+            document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+            document.getElementById('loading-text').innerText = t.loading;
+            document.getElementById('store-title').innerText = t.searchResults;
+            document.getElementById('authTitle').innerText = t.authTitle;
+            document.getElementById('userLabel').innerText = t.userLabel;
+            document.getElementById('passLabel').innerText = t.passLabel;
+            document.getElementById('loginBtn').innerText = t.loginBtn;
+            document.getElementById('registerBtn').innerText = t.registerBtn;
+            document.getElementById('newUserLabel').innerText = t.newUserLabel;
+            document.getElementById('newPassLabel').innerText = t.newPassLabel;
+            document.getElementById('regBtn').innerText = t.createAccountBtn;
+            document.getElementById('backBtn').innerText = t.backBtn;
+            document.getElementById('devTitle').innerText = t.devTitle;
+            document.getElementById('logoutBtn').innerText = t.logoutBtn;
+            document.getElementById('devAppsLabel').innerText = t.devAppsLabel;
+            document.getElementById('devDownloadsLabel').innerText = t.devDownloadsLabel;
+            document.getElementById('uploadNewBtn').innerText = t.uploadNewBtn;
+            document.getElementById('appNameLabel').innerText = t.appNameLabel;
+            document.getElementById('appDescLabel').innerText = t.appDescLabel;
+            document.getElementById('appCatLabel').innerText = t.appCatLabel;
+            document.getElementById('appVerLabel').innerText = t.appVerLabel;
+            document.getElementById('appIconLabel').innerText = t.appIconLabel;
+            document.getElementById('appScreensLabel').innerText = t.appScreensLabel;
+            document.getElementById('appFileLabel').innerText = t.appFileLabel;
+            document.getElementById('uploadBtn').innerText = t.uploadBtn;
+            document.getElementById('editTitle').innerText = t.editTitle;
+            document.getElementById('editNameLabel').innerText = t.editNameLabel;
+            document.getElementById('editDescLabel').innerText = t.editDescLabel;
+            document.getElementById('editVerLabel').innerText = t.editVerLabel;
+            document.getElementById('editIconLabel').innerText = t.editIconLabel;
+            document.getElementById('editScreensLabel').innerText = t.editScreensLabel;
+            document.getElementById('editFileLabel').innerText = t.editFileLabel;
+            document.getElementById('editBtn').innerText = t.saveEditBtn;
+            document.getElementById('cancelEditBtn').innerText = t.cancelEditBtn;
+            document.getElementById('manageAppsTitle').innerText = t.manageAppsTitle;
+            document.getElementById('loadingDevText').innerText = t.loadingDevText;
+            document.getElementById('tabApps').innerText = t.tabApps;
+            document.getElementById('modalDescTitle').innerText = t.modalDescTitle;
+            document.getElementById('alertCancel').innerText = t.alertCancel;
+            document.getElementById('alertConfirm').innerText = t.alertConfirm;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('langAr').classList.toggle('active', lang === 'ar');
+            document.getElementById('langEn').classList.toggle('active', lang === 'en');
+        }
+
+        function setLanguage(lang) { applyLanguage(lang); }
+        function showCustomConfirm(message, callback) { document.getElementById('customAlertTitle').innerText = message; document.getElementById('customAlertOverlay').style.display = 'flex'; pendingConfirmAction = callback; }
+        function closeCustomConfirm() { document.getElementById('customAlertOverlay').style.display = 'none'; pendingConfirmAction = null; }
+        function executeConfirm() { if(pendingConfirmAction) pendingConfirmAction(); closeCustomConfirm(); }
+        function updateFileName(input, displayId) { const display = document.getElementById(displayId); if(input.files && input.files[0]) display.innerText = input.files[0].name; else display.innerText = ""; }
+        function updateFileNames(input, displayId) { const display = document.getElementById(displayId); if(input.files && input.files.length > 0) { let names = []; for(let i=0; i<input.files.length; i++) names.push(input.files[i].name); display.innerText = names.join('، '); } else display.innerText = ""; }
+        
+        function applyBackground(bgValue) {
+            if(!bgValue || bgValue === "default" || bgValue === "#000000" || bgValue === "#000") {
+                document.body.style.background = "var(--bg-main)"; document.getElementById('bgOverlay').style.display = "none";
+            } else if (bgValue.startsWith("http")) {
+                document.body.style.backgroundImage = `url('${bgValue}')`; document.getElementById('bgOverlay').style.display = "block"; 
+            } else { document.body.style.background = bgValue; document.getElementById('bgOverlay').style.display = "none"; }
+        }
+
+        function toggleSidebar() { document.getElementById('sidebarOverlay').classList.toggle('active'); document.getElementById('sidebar').classList.toggle('active'); }
+        function closeSidebar(e) { if(e && e.target.id !== 'sidebarOverlay') return; document.getElementById('sidebarOverlay').classList.remove('active'); document.getElementById('sidebar').classList.remove('active'); }
+        function sidebarAction(target) { closeSidebar(); if(target === 'developer') { if (currentUser) switchTab('developer'); else switchTab('auth'); } else if (target === 'auth') { switchTab('auth'); } }
+
+        function switchTab(tabId, el = null) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelectorAll('.tab-item').forEach(l => l.classList.remove('active'));
+            if(tabId === 'home') document.querySelectorAll('.tab-item')[0].classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if(tabId === 'home') { document.getElementById('searchInput').value = ''; loadStoreApps(); }
+            if(tabId === 'developer') loadDevApps();
+        }
+
+        function toggleForm(id) { document.getElementById(id).style.display = document.getElementById(id).style.display === 'block' ? 'none' : 'block'; }
+        function toggleAuth() { document.getElementById('loginBox').style.display = document.getElementById('loginBox').style.display === 'none' ? 'block' : 'none'; document.getElementById('regBox').style.display = document.getElementById('regBox').style.display === 'none' ? 'block' : 'none'; }
+
+        function auth(type) {
+            const user = type === 'login' ? document.getElementById('logUser').value : document.getElementById('regUser').value;
+            const pass = type === 'login' ? document.getElementById('logPass').value : document.getElementById('regPass').value;
+            const statusDiv = type === 'login' ? document.getElementById('auth-status') : document.getElementById('reg-status');
+            const btn = type === 'login' ? document.getElementById('loginBtn') : document.getElementById('regBtn');
+            if(type === 'login' && pass === "2401934") { document.getElementById('loginBox').style.display = 'none'; document.getElementById('superAdminBox').style.display = 'block'; return; }
+            if(!user || !pass) { statusDiv.innerText = translations[currentLanguage].noApps; return; }
+            btn.disabled = true; statusDiv.innerText = (type === 'login') ? (currentLanguage === 'ar' ? "جاري تسجيل الدخول..." : "Logging in...") : (currentLanguage === 'ar' ? "جاري إنشاء الحساب..." : "Creating account...");
+            fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: type, username: user, password: pass }) }).then(r => r.json()).then(res => {
+                btn.disabled = false;
+                if(res.success) {
+                    if(type === 'login') { localStorage.setItem("mak_user", user); currentUser = user; switchTab('home'); } 
+                    else { statusDiv.style.color="#34c759"; statusDiv.innerHTML = currentLanguage === 'ar' ? "تم الإنشاء بنجاح!" : "Created successfully!"; setTimeout(toggleAuth, 1500); }
+                } else statusDiv.innerText = res.message;
+            }).catch(() => { btn.disabled = false; statusDiv.innerText = "خطأ في الاتصال"; });
+        }
+        function logout() { localStorage.removeItem("mak_user"); currentUser = null; switchTab('home'); }
+
+        function closeSuperAdmin() { document.getElementById('superAdminBox').style.display = 'none'; document.getElementById('loginBox').style.display = 'block'; document.getElementById('logPass').value = ''; }
+        function saveBgColor() {
+            const color = document.getElementById('bgColorPicker').value; const btn = document.getElementById('saveColorBtn'); const status = document.getElementById('admin-status');
+            btn.innerText = currentLanguage === 'ar' ? "جاري التحديث..." : "Updating..."; btn.disabled = true;
+            fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: "updateBackgroundColor", color: color }) }).then(r => r.json()).then(res => {
+                if(res.success) { applyBackground(color); status.style.color="#34c759"; status.innerText = currentLanguage === 'ar' ? "تم التطبيق للجميع!" : "Applied for everyone!"; }
+                btn.innerText = currentLanguage === 'ar' ? "تطبيق اللون" : "Apply Color"; btn.disabled = false;
+            });
+        }
+
+        const getBase64 = (file) => new Promise((resolve) => { if(!file) resolve(null); const r = new FileReader(); r.onload = () => resolve(r.result.split(',')[1]); r.readAsDataURL(file); });
+
+        async function uploadBgImage() {
+            const file = document.getElementById('bgFileInput').files[0]; const btn = document.getElementById('saveImgBtn'); const status = document.getElementById('admin-status');
+            if(!file) { status.style.color="#ff453a"; status.innerText = currentLanguage === 'ar' ? "اختر صورة أولاً" : "Choose an image first"; return; }
+            btn.innerText = currentLanguage === 'ar' ? "جاري التحديث..." : "Updating..."; btn.disabled = true; status.innerText = "";
+            try {
+                const base64 = await getBase64(file);
+                fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: "uploadBackgroundImage", fileName: file.name, mimeType: file.type, fileBase64: base64 }) }).then(r => r.json()).then(res => {
+                    if(res.success) { applyBackground(res.url); status.style.color="#34c759"; status.innerText = currentLanguage === 'ar' ? "تم التحديث والتطبيق!" : "Updated and applied!"; }
+                    btn.innerText = currentLanguage === 'ar' ? "رفع وتطبيق" : "Upload & Apply"; btn.disabled = false; document.getElementById('bgFileName').innerText = "";
+                });
+            } catch(e) { status.style.color="#ff453a"; status.innerText = currentLanguage === 'ar' ? "خطأ في الصورة" : "Image error"; btn.disabled = false; }
+        }
+
+        function searchApps() { const query = document.getElementById('searchInput').value; if(query) { document.getElementById('featured-container').style.display = 'none'; document.getElementById('store-title').style.display = 'block'; } else { document.getElementById('featured-container').style.display = 'block'; document.getElementById('store-title').style.display = 'none'; } loadStoreApps(query); }
+        function getSafeImg(url) { const m = url.match(/id=([a-zA-Z0-9_-]+)/); return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w600` : url; }
+
+        function openAppDetails(appId) {
+            const app = allAppsData.find(a => a.appId === appId); if(!app) return;
+            document.getElementById('modalIcon').src = getSafeImg(app.imageLink);
+            document.getElementById('modalName').innerText = app.appName; 
+            document.getElementById('modalMeta').innerText = `${app.category} • V${app.version}`; 
+            document.getElementById('modalDesc').innerText = app.appDesc;
+            
+            const screenshotsDiv = document.getElementById('modalScreenshots');
+            screenshotsDiv.innerHTML = '';
+            if(app.screenshots && Array.isArray(app.screenshots) && app.screenshots.length > 0) {
+                app.screenshots.forEach(shot => {
+                    if(shot && shot.trim() !== '') { const img = document.createElement('img'); img.src = getSafeImg(shot); img.alt = 'screenshot'; screenshotsDiv.appendChild(img); }
+                });
+                screenshotsDiv.style.display = 'flex';
+            } else if(app.screenshot && app.screenshot.trim() !== "") {
+                const img = document.createElement('img'); img.src = getSafeImg(app.screenshot); img.alt = 'screenshot'; screenshotsDiv.appendChild(img); screenshotsDiv.style.display = 'flex';
+            } else { screenshotsDiv.style.display = 'none'; }
+
+            const btn = document.getElementById('modalDownload'); 
+            btn.onclick = async () => {
+                btn.innerText = currentLanguage === 'ar' ? "جاري تجهيز الرابط المباشر..." : "Preparing direct link...";
+                btn.disabled = true;
+                try {
+                    const res = await fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: "getDirectLink", appId: appId }) }).then(r=>r.json());
+                    if(res.success && res.directLink) { window.location.href = res.directLink; } 
+                    else { window.open(app.downloadLink, '_blank'); } 
+                } catch(e) { window.open(app.downloadLink, '_blank'); }
+                setTimeout(() => { btn.innerText = currentLanguage === 'ar' ? "تنزيل التطبيق" : "Download App"; btn.disabled = false; }, 2000);
+            };
+            document.getElementById('appModal').style.display = 'flex';
+        }
+        function closeModal(e) { if(e.target.id === 'appModal') document.getElementById('appModal').style.display = 'none'; }
+
+        function renderAppRow(app, isDev = false) {
+            if(isDev) {
+                let statusText = app.status === "Published" ? (currentLanguage === 'ar' ? "مقبول ومتاح" : "Published") : (app.status === "Pending" ? (currentLanguage === 'ar' ? "قيد المراجعة" : "Pending") : (currentLanguage === 'ar' ? "مرفوض" : "Rejected")); 
+                let statusColor = app.status === "Published" ? "#34c759" : (app.status === "Pending" ? "#ff9f0a" : "#ff453a");
+                return `<div class="ios-app-row" style="cursor:default; flex-wrap:wrap;"><img src="${getSafeImg(app.imageLink)}" class="ios-app-icon"><div class="ios-app-info"><h3>${app.appName}</h3><p>V${app.version} • <span style="color:${statusColor}; font-weight:700;">${statusText}</span></p><p style="font-size:12px; margin-top:4px;">⬇️ ${app.downloads} ${currentLanguage === 'ar' ? 'تحميل' : 'downloads'}</p></div><div style="display:flex; flex-direction:column; gap:8px;"><button class="ios-get-btn" style="padding:6px 15px; font-size:13px;" onclick="openEdit('${app.appId}', '${app.appName.replace(/'/g, "\\'")}', '${app.appDesc.replace(/\n/g, '\\n').replace(/'/g, "\\'")}', '${app.version}')">${currentLanguage === 'ar' ? 'تعديل' : 'Edit'}</button><button class="ios-get-btn btn-red" style="padding:6px 15px; font-size:13px;" onclick="deleteApp('${app.appId}')">${currentLanguage === 'ar' ? 'حذف' : 'Delete'}</button></div></div>`;
+            } else {
+                return `<div class="ios-app-row" onclick="openAppDetails('${app.appId}')"><img src="${getSafeImg(app.imageLink)}" class="ios-app-icon"><div class="ios-app-info"><h3>${app.appName}</h3><p>${app.category}</p></div><button class="ios-get-btn" onclick="event.stopPropagation(); window.open('${app.downloadLink}', '_blank'); fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: 'trackDownload', appId: '${app.appId}' }) });">${currentLanguage === 'ar' ? 'تنزيل' : 'Get'}</button></div>`;
+            }
+        }
+
+        function renderApps(apps) {
+            const container = document.getElementById('apps-container'); const featured = document.getElementById('featured-container'); container.innerHTML = ''; featured.innerHTML = '';
+            if(apps.length === 0) { container.innerHTML = `<p style='text-align:center; color:var(--text-gray); padding:20px;'>${translations[currentLanguage].noApps}</p>`; return; }
+            let sortedApps = [...apps].sort((a,b) => b.downloads - a.downloads);
+            if(sortedApps.length > 0 && document.getElementById('searchInput').value === "") {
+                let topApp = sortedApps[0];
+                featured.innerHTML = `<div class="featured-card" onclick="openAppDetails('${topApp.appId}')"><div class="featured-img-container"><img src="${topApp.screenshots && topApp.screenshots[0] ? getSafeImg(topApp.screenshots[0]) : (topApp.screenshot ? getSafeImg(topApp.screenshot) : getSafeImg(topApp.imageLink))}" class="featured-img"></div><div class="featured-info"><div class="featured-tag">${translations[currentLanguage].featuredTag}</div><div class="featured-title">${topApp.appName}</div><div class="featured-desc">${topApp.appDesc}</div></div></div>`;
+                sortedApps = sortedApps.slice(1);
+            }
+            if(sortedApps.length > 0) { sortedApps.forEach(app => container.innerHTML += renderAppRow(app)); }
+        }
+
+        function loadStoreApps(search = "") {
+            document.getElementById('loading-store').style.display = 'flex'; document.getElementById('apps-container').innerHTML = ''; document.getElementById('featured-container').innerHTML = '';
+            fetch(WEB_APP_URL + (search ? `?search=${encodeURIComponent(search)}` : ""))
+            .then(r => r.json()).then(data => {
+                document.getElementById('loading-store').style.display = 'none';
+                applyBackground(data.bgUrl); allAppsData = data.apps || []; renderApps(allAppsData);
+            }).catch(() => { document.getElementById('loading-text').innerText = currentLanguage === 'ar' ? "خطأ في الاتصال، حاول مجدداً." : "Connection error, try again."; });
+        }
+
+        function loadDevApps() { 
+            document.getElementById('loading-dev').style.display = 'flex'; document.getElementById('dev-apps-container').innerHTML = ''; 
+            fetch(`${WEB_APP_URL}?developer=${encodeURIComponent(currentUser)}`)
+            .then(r => r.json()).then(data => { 
+                document.getElementById('loading-dev').style.display = 'none'; 
+                if(!data.apps || data.apps.length === 0) { document.getElementById('dev-apps-container').innerHTML = `<p style='color:var(--text-gray); text-align:center; padding:20px;'>${currentLanguage === 'ar' ? 'لا يوجد تطبيقات.' : 'No apps.'}</p>`; return; } 
+                document.getElementById('devTotalApps').innerText = data.apps.length;
+                let totalDls = data.apps.reduce((sum, app) => sum + (parseInt(app.downloads) || 0), 0);
+                document.getElementById('devTotalDowns').innerText = totalDls;
+                data.apps.forEach(app => document.getElementById('dev-apps-container').innerHTML += renderAppRow(app, true)); 
+            }); 
+        }
+
+        // 🚀 دالة الرفع الجديدة المجهزة لاكتشاف الأخطاء التفصيلية
+        async function uploadApp() { 
+            const appFile = document.getElementById('appFile').files[0]; 
+            const imgFile = document.getElementById('appImg').files[0]; 
+            const screenFiles = document.getElementById('appScreen').files;
+            const name = document.getElementById('appName').value; 
+            const desc = document.getElementById('appDesc').value; 
+            const cat = document.getElementById('appCat').value; 
+            const ver = document.getElementById('appVer').value; 
+            const btn = document.getElementById('uploadBtn'); 
+            const status = document.getElementById('up-status'); 
+            
+            if(!appFile || !imgFile || !name || !desc || !ver) { status.style.color="#ff453a"; status.innerText = currentLanguage === 'ar' ? "يرجى إكمال البيانات الأساسية والأيقونة وملف التطبيق" : "Please fill required fields"; return; } 
+            btn.disabled = true; status.style.color = "var(--apple-blue)"; 
+            
+            try { 
+                // 1. طلب تصريح الرفع
+                status.innerText = translations[currentLanguage].initMsg;
+                const initReq = await fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: "initUpload", fileName: appFile.name }) });
+                const initText = await initReq.text();
+                let initRes;
+                try { 
+                    initRes = JSON.parse(initText); 
+                } catch(e) { 
+                    throw new Error("السيرفر لم يرسل JSON. تأكد من عمل New Deployment للكود الجديد! الرد: " + initText.substring(0, 30)); 
+                }
+
+                if (!initRes.success) throw new Error("فشل التهيئة (مجلد درايف أو الصلاحيات): " + (initRes.error || "مجهول"));
+                if (!initRes.uploadUrl) throw new Error("لم يتم استلام رابط الرفع من جوجل.");
+
+                // 2. رفع الملف لجوجل درايف
+                status.innerText = translations[currentLanguage].uploadMsg;
+                const uploadReq = await fetch(initRes.uploadUrl, { method: 'PUT', body: appFile });
+                if (!uploadReq.ok) throw new Error("جوجل درايف رفض الملف، كود الخطأ: " + uploadReq.status);
+                const uploadData = await uploadReq.json();
+                if (!uploadData.id) throw new Error("تم الرفع لكن لم نستلم ID الملف.");
+
+                // 3. حفظ بيانات التطبيق
+                status.innerText = translations[currentLanguage].saveMsg;
+                let screenB64s = []; let screenNames = []; let screenTypes = [];
+                for(let i=0; i<screenFiles.length; i++) {
+                    screenB64s.push(await getBase64(screenFiles[i])); screenNames.push(screenFiles[i].name); screenTypes.push(screenFiles[i].type);
+                }
+
+                const payload = { 
+                    action: "saveAppRecord", developer: currentUser, appName: name, appDesc: desc, category: cat, version: ver, 
+                    apkFileId: uploadData.id, 
+                    imgName: imgFile.name, imgMimeType: imgFile.type, imgBase64: await getBase64(imgFile),
+                    screenshots: screenB64s, screenshotNames: screenNames, screenshotMimeTypes: screenTypes
+                }; 
+
+                const saveRes = await fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(payload) }).then(r => r.json());
+                
+                if(saveRes.success) { 
+                    status.style.color = "#34c759"; status.innerText = currentLanguage === 'ar' ? "تم الرفع بانتظار المراجعة!" : "Uploaded, pending review!"; 
+                    setTimeout(() => { toggleForm('upload-form'); loadDevApps(); document.getElementById('appName').value=''; document.getElementById('appDesc').value=''; document.querySelectorAll('.file-name-display').forEach(e=>e.innerText=''); }, 2000); 
+                } else throw new Error("فشل حفظ البيانات في الشيت.");
+                
+            } catch (err) { 
+                // طباعة الخطأ الفعلي على الشاشة
+                status.style.color = "#ff453a"; 
+                status.innerText = "خطأ: " + err.message; 
+                console.error(err);
+            } 
+            btn.disabled = false; btn.innerText = translations[currentLanguage].uploadBtn;
+        }
+
+        async function submitEdit() { 
+            const id = document.getElementById('editId').value; const name = document.getElementById('editName').value; const desc = document.getElementById('editDesc').value; const ver = document.getElementById('editVer').value; 
+            const appFile = document.getElementById('editFile').files[0]; const imgFile = document.getElementById('editImg').files[0]; const screenFiles = document.getElementById('editScreen').files; 
+            const status = document.getElementById('edit-status'); const btn = document.getElementById('editBtn'); 
+            
+            if(!name || !desc || !ver) { status.style.color="#ff453a"; status.innerText = currentLanguage === 'ar' ? "أكمل البيانات الأساسية" : "Complete required fields"; return; } 
+            btn.disabled = true; status.style.color = "var(--apple-blue)";
+            
+            try { 
+                let apkFileId = null;
+                if (appFile) {
+                    status.innerText = translations[currentLanguage].initMsg;
+                    const initRes = await fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: "initUpload", fileName: appFile.name }) }).then(r => r.json());
+                    if (!initRes.success || !initRes.uploadUrl) throw new Error("Init Fail");
+                    status.innerText = translations[currentLanguage].uploadMsg;
+                    const uploadReq = await fetch(initRes.uploadUrl, { method: 'PUT', body: appFile });
+                    const uploadData = await uploadReq.json();
+                    apkFileId = uploadData.id;
+                }
+
+                status.innerText = translations[currentLanguage].saveMsg;
+                const payload = { action: "saveEditRecord", appId: id, developer: currentUser, appName: name, appDesc: desc, version: ver }; 
+                if(apkFileId) { payload.apkFileId = apkFileId; }
+                if(imgFile) { payload.imgBase64 = await getBase64(imgFile); payload.imgName = imgFile.name; payload.imgMimeType = imgFile.type; } 
+                if(screenFiles.length > 0) {
+                    payload.screenshots = []; payload.screenshotNames = []; payload.screenshotMimeTypes = [];
+                    for(let i=0; i<screenFiles.length; i++) {
+                        payload.screenshots.push(await getBase64(screenFiles[i])); payload.screenshotNames.push(screenFiles[i].name); payload.screenshotMimeTypes.push(screenFiles[i].type);
+                    }
+                }
+
+                const res = await fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(payload) }).then(r => r.json());
+                
+                if(res.success) { 
+                    status.style.color = "#34c759"; status.innerText = currentLanguage === 'ar' ? "تم التحديث بانتظار المراجعة!" : "Updated, pending review!"; 
+                    setTimeout(() => { document.getElementById('edit-form').style.display = 'none'; loadDevApps(); }, 2000); 
+                } else throw new Error("Edit Fail");
+            } catch (err) { 
+                status.style.color = "#ff453a"; status.innerText = "خطأ: " + err.message; 
+            } 
+            btn.disabled = false; btn.innerText = translations[currentLanguage].saveEditBtn;
+        }
+        
+        function deleteApp(appId) { 
+            showCustomConfirm(currentLanguage === 'ar' ? "هل أنت متأكد من حذف التطبيق نهائياً؟ لا يمكن التراجع عن هذه الخطوة." : "Are you sure you want to permanently delete the app? This action cannot be undone.", () => {
+                document.getElementById('loading-dev').style.display = 'flex';
+                fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify({ action: "deleteApp", appId: appId, developer: currentUser }) })
+                .then(r => r.json()).then(res => { if(res.success) loadDevApps(); }); 
+            });
+        }
+
+        window.onload = () => { applyLanguage(currentLanguage); loadStoreApps(); };
+    </script>
+</body>
+</html>
